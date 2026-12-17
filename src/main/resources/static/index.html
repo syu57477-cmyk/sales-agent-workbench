@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sales Agent · 销售工作台</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-icon" aria-hidden="true">S<span>.</span></div><div><strong>Sales Agent</strong><small>销售工作台</small></div></div>
+    <nav aria-label="工作台导航">
+      <button type="button" data-view="customers" aria-current="page"><span class="nav-icon nav-people" aria-hidden="true"></span>客户管理</button>
+      <button type="button" data-view="agent"><span class="nav-icon nav-spark" aria-hidden="true">✧</span>Agent 查询</button>
+      <button type="button" data-view="knowledge"><span class="nav-icon nav-book" aria-hidden="true"></span>知识库</button>
+    </nav>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumbs"><span>工作台</span><span aria-hidden="true">/</span><span id="breadcrumb">客户管理</span></div><span id="mode" class="mode" role="status">正在连接</span></header>
+
+    <section id="customers" class="view">
+      <div class="page-heading"><div><h1>客户管理</h1><p>客户资料、跟进记录与待办</p></div>
+        <button type="button" class="primary" id="open-customer">＋ 新增客户</button></div>
+      <div class="customer-grid">
+        <article class="panel customer-list">
+          <div class="panel-header"><h2>客户列表</h2><span id="customer-count" class="list-count">—</span></div>
+          <form id="search-customers" class="search-bar">
+            <label class="sr" for="customer-name">客户全名</label><input id="customer-name" placeholder="按客户全名查询" maxlength="255">
+            <button type="submit">查询</button><button type="button" id="clear-search" class="quiet" hidden>清除</button>
+          </form>
+          <p class="feedback" id="customer-feedback" role="status"></p>
+          <div class="customer-table"><table><thead><tr><th scope="col">客户</th><th scope="col">意向</th></tr></thead><tbody id="customer-rows"></tbody></table></div>
+          <div class="pagination" id="pagination" hidden><button id="previous" type="button">上一页</button><span id="page-label"></span><button id="next" type="button">下一页</button></div>
+        </article>
+        <article id="customer-detail" class="panel detail">
+          <div id="no-customer" class="empty">从列表选择一位客户，或新增客户。</div>
+          <div id="selected-customer" hidden>
+            <div class="panel-header customer-header">
+              <div class="customer-identity"><div id="avatar" class="avatar" aria-hidden="true"></div><div><h2 id="detail-name"></h2><p id="detail-contact"></p></div></div>
+              <button type="button" id="edit-customer">编辑资料</button>
+            </div>
+            <div class="detail-meta"><span id="detail-level" class="tag"></span><span id="detail-id"></span></div>
+            <div class="section" id="task-section">
+              <div class="section-title"><h3>跟进任务</h3><button type="button" id="open-task" class="soft">＋ 新增任务</button></div>
+              <div id="task-list" class="task-list" aria-live="polite"></div>
+              <div class="pagination" id="task-pagination" hidden><button id="task-previous" type="button">上一页</button><span id="task-page-label"></span><button id="task-next" type="button">下一页</button></div>
+            </div>
+            <div class="section"><div class="section-title"><h3>跟进记录</h3><button type="button" id="open-follow" class="soft">＋ 记录跟进</button></div>
+              <div id="follow-list" class="timeline" aria-live="polite"></div>
+              <div class="pagination" id="follow-pagination" hidden><button id="follow-previous" type="button">上一页</button><span id="follow-page-label"></span><button id="follow-next" type="button">下一页</button></div>
+            </div>
+            <div class="section"><div class="section-title"><div><h3>客户分析</h3><p id="analysis-mode"></p></div><button type="button" id="analyze">生成分析</button></div>
+              <div id="analysis-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="agent" class="view" hidden>
+      <div class="page-heading"><div><h1>Agent 客户查询</h1><p>按客户全名查看最近跟进，并起草下一步任务。</p></div></div>
+      <div class="assistant-layout">
+        <article class="panel assistant-panel">
+          <div class="panel-header"><div class="assistant-header"><span class="assistant-mark" aria-hidden="true">✧</span><div><h2>客户查询对话</h2><p id="agent-mode"></p></div></div></div>
+          <div id="agent-log" class="conversation" aria-live="polite">
+            <div id="agent-placeholder" class="conversation-empty"><span class="assistant-mark" aria-hidden="true">✧</span><p>输入客户全名开始查询。</p></div>
+          </div>
+          <form id="agent-form" class="composer chat-composer">
+            <label class="sr" for="agent-message">查询内容</label><div class="composer-row"><input id="agent-message" placeholder="例如：查客户 星桥零售" maxlength="1000" required><button type="submit" class="primary">发送 <span aria-hidden="true">↗</span></button></div>
+          </form>
+        </article>
+        <aside class="panel query-examples" aria-labelledby="agent-examples-heading">
+          <div class="panel-header"><h2 id="agent-examples-heading">查询示例</h2></div>
+          <button type="button" class="example" data-agent="查客户 星桥零售">查客户 星桥零售<span aria-hidden="true">↗</span></button>
+          <button type="button" class="example" data-agent="查客户 不存在的客户">查客户 不存在的客户<span aria-hidden="true">↗</span></button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="knowledge" class="view" hidden>
+      <div class="page-heading"><div><h1>销售知识库</h1><p>查找流程资料，查看问答依据和原始文档。</p></div></div>
+      <div class="knowledge-grid">
+        <article class="panel assistant-panel">
+          <div class="panel-header"><div><h2>检索与问答</h2><p id="knowledge-mode"></p></div></div>
+          <form id="knowledge-form" class="composer">
+            <label for="knowledge-question">关键词或问题</label><input id="knowledge-question" placeholder="试用申请的流程是什么？" maxlength="2000" required>
+            <div class="composer-actions"><button class="primary" name="operation" value="ask" type="submit">提交问题</button><button name="operation" value="search" type="submit">搜索关键词</button></div>
+            <div class="inline-examples">
+              <button type="button" class="example" data-question="试用申请的流程是什么？">试用申请的流程是什么？</button>
+              <button type="button" class="example" data-question="报价">报价</button>
+            </div>
+          </form>
+          <div id="knowledge-result" class="knowledge-result" aria-live="polite"></div>
+        </article>
+        <article class="panel">
+          <div class="panel-header"><div><h2>知识文档</h2><p>查看资料原文及索引状态</p></div></div>
+          <ul id="document-list" class="document-list"></ul>
+          <div class="pagination" id="document-pagination" hidden><button id="doc-previous" type="button">上一页</button><span id="doc-page-label"></span><button id="doc-next" type="button">下一页</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="customer-dialog">
+  <form id="customer-form">
+    <div class="dialog-heading"><h2 id="customer-form-title">新增客户</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div>
+    <label>客户名称<input name="name" maxlength="255" required placeholder="例如：青禾商贸"></label>
+    <label>意向等级<select name="intentionLevel"><option value="HIGH">高意向</option><option value="MEDIUM" selected>中意向</option><option value="LOW">低意向</option></select></label>
+    <label>邮箱<input name="email" type="email" maxlength="320" placeholder="可选"></label>
+    <label>电话<input name="phone" type="tel" maxlength="50" placeholder="可选"></label>
+    <p class="feedback" role="status"></p>
+    <div class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">保存客户</button></div>
+  </form>
+</dialog>
+
+<dialog id="follow-dialog">
+  <form id="follow-form">
+    <div class="dialog-heading"><h2>记录跟进</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div>
+    <label>沟通渠道<select name="channel"><option value="PHONE">电话</option><option value="WECHAT">微信</option><option value="EMAIL">邮件</option><option value="MEETING">会议</option></select></label>
+    <label>沟通内容<textarea name="content" maxlength="2000" rows="4" required></textarea></label>
+    <label>跟进结果<textarea name="result" maxlength="1000" rows="2" placeholder="可选"></textarea></label>
+    <label>下次跟进时间 <input type="datetime-local" name="nextFollowUpAt"></label>
+    <p class="feedback" role="status"></p>
+    <div class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">保存跟进</button></div>
+  </form>
+</dialog>
+
+<dialog id="task-dialog" aria-labelledby="task-form-title">
+  <form id="task-form">
+    <div class="dialog-heading"><h2 id="task-form-title">新增跟进任务</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div>
+    <p id="task-form-customer" class="muted"></p>
+    <p id="task-draft-source" class="body-text subtle" hidden></p>
+    <label>任务标题<input name="title" maxlength="160" required></label>
+    <label>负责人<input name="assignee" maxlength="100" required></label>
+    <label>截止时间<input type="datetime-local" name="dueAt" required></label>
+    <p class="feedback" role="status"></p>
+    <div class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">确认创建</button></div>
+  </form>
+</dialog>
+
+<dialog id="complete-task-dialog" aria-labelledby="complete-task-title">
+  <form id="complete-task-form">
+    <div class="dialog-heading"><h2 id="complete-task-title">完成跟进任务</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div>
+    <p id="complete-task-name" class="muted"></p>
+    <label>沟通渠道<select name="channel"><option value="PHONE">电话</option><option value="WECHAT">微信</option><option value="EMAIL">邮件</option><option value="MEETING">会议</option></select></label>
+    <label>处理结果<textarea name="result" rows="4" maxlength="1000" required placeholder="结果会写回客户的跟进时间线"></textarea></label>
+    <p class="feedback" role="status"></p>
+    <div class="dialog-actions"><button type="button" data-close>取消</button><button type="submit" class="primary">完成并记录</button></div>
+  </form>
+</dialog>
+
+<dialog id="source-dialog">
+  <div class="dialog-heading"><h2 id="source-title">知识文档</h2><button type="button" class="icon-button" data-close aria-label="关闭">×</button></div>
+  <p id="source-meta" class="muted"></p><p id="source-body" class="body-text"></p>
+  <div class="dialog-actions"><button type="button" data-close>关闭</button></div>
+</dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>

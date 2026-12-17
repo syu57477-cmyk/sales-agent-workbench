@@ -1,0 +1,71 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+.env.local
+
+### VS Code ###
+.vscode/
+
+/dist/
+
+# Local credentials and overrides
+.env
+.env.*
+!.env.example
+application-local.*
+application-secrets.*
+*.pem
+*.key
+*.jks
+*.p12
+*.pfx
+secrets/
+
+# Runtime data, logs and exports
+*.log
+logs/
+*.db
+*.sql.gz
+*.dump
+*.zip
+*.jar
+*.class
+*.hprof
+*.pid
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+out/
+tmp/
+.local/
